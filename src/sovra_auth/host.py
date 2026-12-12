@@ -16,6 +16,7 @@ import time
 from collections.abc import Callable
 
 from .config import AuthError
+from .project_auth import ProjectAuth
 from .project_config import ProjectProfile
 from .saved_setup import SavedSetup, checked_setup, connection_profile
 from .session import Sessions
@@ -35,7 +36,7 @@ def request(line: str) -> dict:
         or type(value["version"]) is not int
         or value["version"] != 1
         or not isinstance(value["operation"], str)
-        or value["operation"] not in {"check", "login", "status", "logout", "saved"}
+        or value["operation"] not in {"check", "login", "status", "logout", "saved", "recover"}
     ):
         raise AuthError(
             "This sign-in request is not supported. Update Sovra and its sign-in plugin."
@@ -62,6 +63,17 @@ def request(line: str) -> dict:
             or any(not isinstance(item, str) or len(item) > 4096 for item in credentials.values())
         ):
             raise AuthError("Enter your account email and password in the secure sign-in form.")
+    elif value["operation"] == "recover":
+        if (
+            not isinstance(connection_profile(value["setup"]), ProjectProfile)
+            or not isinstance(credentials, dict)
+            or set(credentials) != {"email"}
+            or not isinstance(credentials["email"], str)
+            or len(credentials["email"]) > 254
+        ):
+            raise AuthError(
+                "Password recovery needs a project connection and your account email only."
+            )
     elif "credentials" in value:
         raise AuthError("This operation does not accept an account password.")
     return value
@@ -75,6 +87,7 @@ def execute(
     sessions_factory=Sessions,
     setup_store_factory=SavedSetup,
     request_code=None,
+    project_factory=ProjectAuth,
 ) -> None:
     if cancel.is_set():
         raise AuthError("Sign-in was cancelled.")
@@ -84,6 +97,17 @@ def execute(
     profile = connection_profile(value["setup"])
     if cancel.is_set():
         raise AuthError("Sign-in was cancelled.")
+    if value["operation"] == "recover":
+        provider = project_factory(profile)
+        try:
+            emit({"event": "checking"})
+            message = provider.recover(value["credentials"]["email"])
+            if cancel.is_set():
+                raise AuthError("Stopped waiting. Your service may still send the requested email.")
+            emit({"event": "recovery_sent", "message": message})
+        finally:
+            provider.close()
+        return
     if value["operation"] == "check":
         from .oidc import Oidc
 

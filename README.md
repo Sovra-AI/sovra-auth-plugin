@@ -142,3 +142,9 @@ Tests use generated signing keys and local fixtures, never real accounts. The
 inherited template workflow checks the plugin with Sovra's importer. See CI for
 platform results; a local protocol fixture is not proof of live Supabase or cloud
 cluster interoperability. [MIT license](LICENSE).
+
+Project account recovery can request the provider's password-reset email without
+opening the credential store or signing anyone in. It uses the project's existing
+recovery page and email settings. Known failures explain the next step without
+echoing server responses. CAPTCHA-protected recovery still needs a configured
+browser flow; the plugin never bypasses that protection.

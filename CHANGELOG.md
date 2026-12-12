@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Explain documented provider failures with safe, actionable messages and clear
+  revoked project credentials even when their cached expiry has not passed.
+- Add explicit project password-reset email requests over the private native
+  interface, preserving provider recovery pages and hiding account existence.
+
 - Extend the private native host protocol for project email/password sign-in and
   bounded TOTP responses. Passwords cannot accompany status/logout/setup requests,
   never enter remembered setup, and are discarded after authentication attempts.

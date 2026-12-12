@@ -308,3 +308,44 @@ def test_project_session_is_saved_only_after_completed_verification(mode, tmp_pa
             assert not stored
     finally:
         sessions.close()
+
+
+@pytest.mark.parametrize(
+    "kind,unknown", [("firebase", False), ("firebase", True), ("supabase_project", False)]
+)
+def test_password_recovery_uses_provider_defaults_without_creating_a_session(kind, unknown):
+    config = profile(kind)
+    seen = []
+
+    def handler(request):
+        seen.append(request)
+        body = json.loads(request.content)
+        assert body["email"] == "sam@example.com"
+        assert "password" not in body and "redirectTo" not in body
+        if kind == "firebase":
+            assert request.url.path.endswith("accounts:sendOobCode")
+            assert body == {
+                "email": "sam@example.com",
+                "requestType": "PASSWORD_RESET",
+                "tenantId": "tenant-a",
+            }
+        else:
+            assert request.url.path.endswith("/recover")
+            assert request.headers["apikey"] == config.public_key
+        return (
+            httpx.Response(400, json={"error": {"message": "EMAIL_NOT_FOUND"}})
+            if unknown
+            else httpx.Response(200, json={})
+        )
+
+    auth = ProjectAuth(
+        config,
+        Http(config.transport_profile(), httpx.Client(transport=httpx.MockTransport(handler))),
+    )
+    try:
+        message = auth.recover("sam@example.com")
+        assert message.startswith("If this address has a recoverable account")
+        assert "sam@example.com" not in message
+        assert len(seen) == 1
+    finally:
+        auth.close()

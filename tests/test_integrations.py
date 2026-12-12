@@ -335,3 +335,19 @@ def test_resource_verifier_refreshes_public_keys_once_for_rotation(profile):
         assert calls == [True]
     finally:
         verifier.close()
+
+
+def test_provider_revocation_clears_even_a_locally_unexpired_saved_session(profile, tmp_path):
+    vault = Vault(MemoryKeyring(), tmp_path)
+    vault.save(profile, saved(profile))
+
+    class Revoked:
+        def discover(self):
+            pass
+
+        def verify(self, *args, **kwargs):
+            raise InvalidGrant("Sign in again.")
+
+    with pytest.raises(InvalidGrant):
+        Sessions(profile, vault, Revoked()).current()
+    assert vault.load(profile) is None

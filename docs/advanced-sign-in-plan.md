@@ -110,3 +110,21 @@ JWTs may remain valid until expiry. Firebase remote refresh-token revocation
 requires administrative authority; a public desktop client does not request it.
 Sources: [Supabase sign-out](https://supabase.com/docs/reference/javascript/auth-signout),
 [Firebase session management](https://firebase.google.com/docs/auth/admin/manage-sessions).
+
+
+### Recovery and error handling
+
+Direct project recovery requests a provider-generated password reset email. It
+never returns reset tokens or creates a signed-in session, and Firebase's unknown
+email response produces the same public message as an accepted request. Supabase
+retains the configured Site URL; Firebase retains its configured email handler.
+
+Documented error codes select fixed messages for wrong credentials, email
+confirmation, MFA, expiry, throttling and unavailable services. Raw response text
+is never reflected into UI or model-visible output. Definitive token revocation
+removes the saved credential; transient failures leave it available for retry.
+
+Sources: [Supabase errors](https://supabase.com/docs/guides/auth/debugging/error-codes),
+[Supabase recovery](https://supabase.com/docs/reference/javascript/auth-resetpasswordforemail),
+[Supabase API schema](https://github.com/supabase/auth/blob/master/openapi.yaml),
+[Firebase REST recovery and errors](https://firebase.google.com/docs/reference/rest/auth).

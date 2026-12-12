@@ -83,7 +83,9 @@ class Sessions:
             with self.vault.lock(self.profile):
                 session = self.vault.load(self.profile)
                 if session is None:
-                    raise AuthError("You are not signed in to this profile. Run login first.")
+                    raise AuthError(
+                        "No saved sign-in was found for this connection. Sign in first."
+                    )
                 self.provider.discover()
                 if session.principal.expires_at <= int(time.time()) + 30:
                     try:
@@ -92,9 +94,13 @@ class Sessions:
                         self.vault.delete(self.profile)
                         raise
                     self.vault.save(self.profile, session)
-                session.principal = self.provider.verify(
-                    session.id_token, session.nonce, session.access_token, refresh=True
-                )
+                try:
+                    session.principal = self.provider.verify(
+                        session.id_token, session.nonce, session.access_token, refresh=True
+                    )
+                except InvalidGrant:
+                    self.vault.delete(self.profile)
+                    raise
                 return session
         except Timeout:
             raise AuthError("Another sign-in or refresh is running. Retry shortly.") from None

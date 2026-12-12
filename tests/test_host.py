@@ -268,3 +268,44 @@ host.serve()
         if process.poll() is None:
             process.kill()
         process.wait(timeout=5)
+
+
+def test_recovery_needs_no_password_or_credential_store():
+    value = {
+        "version": 1,
+        "operation": "recover",
+        "setup": {
+            "provider": "firebase",
+            "client_id": "AIza" + "a" * 35,
+            "address": "example-project",
+        },
+        "credentials": {"email": "sam@example.com"},
+    }
+    events = []
+
+    class FakeProject:
+        def __init__(self, profile):
+            pass
+
+        def recover(self, email):
+            assert email == "sam@example.com"
+            return "Check your inbox."
+
+        def close(self):
+            pass
+
+    def forbidden(*args):
+        pytest.fail("Recovery must not open or modify saved credentials.")
+
+    execute(
+        request(json.dumps(value)),
+        events.append,
+        threading.Event(),
+        project_factory=FakeProject,
+        sessions_factory=forbidden,
+        setup_store_factory=forbidden,
+    )
+    assert events[-1] == {"event": "recovery_sent", "message": "Check your inbox."}
+    value["credentials"]["password"] = "must-not-send"
+    with pytest.raises(AuthError, match="email only"):
+        request(json.dumps(value))

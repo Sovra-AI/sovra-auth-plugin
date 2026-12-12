@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from urllib.parse import urlencode
 
 from .config import AuthError
-from .http import Http
+from .http import Http, UnknownAccount
 from .oidc import Principal, Session, _text
 from .project_config import ProjectProfile
 
@@ -72,6 +72,38 @@ class ProjectAuth:
             "apikey": self.profile.public_key,
             **({"Authorization": f"Bearer {token}"} if token else {}),
         }
+
+    def recover(self, email: str) -> str:
+        """Ask the configured provider to send its own password reset email.
+
+        No reset token, new password or authenticated session crosses this API.
+        Project owners retain their configured recovery page and email templates.
+        """
+        if (
+            not isinstance(email, str)
+            or not 3 <= len(email) <= 254
+            or "@" not in email
+            or any(character.isspace() or ord(character) < 32 for character in email)
+        ):
+            raise AuthError("Enter your project account's email address first.")
+        try:
+            if self.profile.provider == "firebase":
+                self.http.json(
+                    "POST",
+                    self._firebase_url("accounts:sendOobCode"),
+                    body=self._tenant({"requestType": "PASSWORD_RESET", "email": email}),
+                )
+            else:
+                self.http.json(
+                    "POST",
+                    self.profile.issuer + "/recover",
+                    body={"email": email},
+                    headers=self._supabase_headers(),
+                )
+        except UnknownAccount:
+            # Do not reveal which email addresses are registered in a project.
+            pass
+        return "If this address has a recoverable account, your service will send a password reset email. Check your inbox and spam folder, then return here to sign in."
 
     def authenticate(self, email: str, password: str) -> Session | MfaChallenge:
         if (

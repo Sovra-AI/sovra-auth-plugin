@@ -25,12 +25,17 @@ def local_identity() -> dict:
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(description="Local and server authentication for Sovra")
     commands = root.add_subparsers(dest="command", required=True)
+    commands.add_parser("host", help="Trusted native host protocol over stdio")
     configure = commands.add_parser("configure", help="Save a public provider profile")
     configure.add_argument("--output", type=Path, required=True)
     configure.add_argument("--name", required=True)
-    configure.add_argument("--issuer", required=True)
+    configure.add_argument("--provider", choices=["supabase", "google", "entra", "oidc"])
+    configure.add_argument("--issuer")
+    configure.add_argument("--address", default="")
+    configure.add_argument("--tenant", default="")
+    configure.add_argument("--cloud", choices=["public", "government", "china"], default="public")
     configure.add_argument("--client-id", required=True)
-    configure.add_argument("--callback-port", type=int, default=45876)
+    configure.add_argument("--callback-port", type=int)
     configure.add_argument("--scope", action="append", default=[])
     configure.add_argument("--cluster-url")
     configure.add_argument("--allow-loopback", action="store_true")
@@ -68,16 +73,47 @@ def parser() -> argparse.ArgumentParser:
 
 
 def run(args) -> dict | None:
+    if args.command == "host":
+        from .host import serve
+
+        serve()
+        return None
     if args.command == "configure":
-        profile = Profile(
-            args.name,
-            args.issuer,
-            args.client_id,
-            args.callback_port,
-            tuple(dict.fromkeys(["openid", "profile", "email", *args.scope])),
-            args.cluster_url,
-            args.allow_loopback,
-        )
+        if args.provider:
+            from dataclasses import replace
+
+            from .providers import provider_profile
+
+            if args.issuer or args.allow_loopback:
+                raise AuthError("Use the provider's address field; preset providers require HTTPS.")
+            profile = provider_profile(
+                args.provider,
+                name=args.name,
+                client_id=args.client_id,
+                address=args.address,
+                tenant=args.tenant,
+                cloud=args.cloud,
+            )
+            profile = replace(
+                profile,
+                callback_port=profile.callback_port
+                if args.callback_port is None
+                else args.callback_port,
+                scopes=tuple(dict.fromkeys([*profile.scopes, *args.scope])),
+                cluster_url=args.cluster_url,
+            )
+        else:
+            if not args.issuer:
+                raise AuthError("Choose a provider, or supply the exact issuer address.")
+            profile = Profile(
+                args.name,
+                args.issuer,
+                args.client_id,
+                45876 if args.callback_port is None else args.callback_port,
+                tuple(dict.fromkeys(["openid", "profile", "email", *args.scope])),
+                args.cluster_url,
+                args.allow_loopback,
+            )
         try:
             descriptor = os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
             with os.fdopen(descriptor, "w", encoding="utf-8") as output:

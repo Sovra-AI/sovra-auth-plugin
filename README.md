@@ -96,6 +96,26 @@ Managed cloud clusters can retain their official AWS, Azure or Google credential
 plugins. This runtime does not execute kubeconfig commands, reimplement every IAM
 protocol, issue its own passwords, or turn local profiles into server identities.
 
+## Advanced sign-in work in progress
+
+Provider presets are available to the companion's `configure` command:
+
+```sh
+uv run --locked sovra-auth configure --output work.json --name work \
+  --provider supabase --address https://YOUR-PROJECT.supabase.co \
+  --client-id YOUR-PUBLIC-CLIENT-ID
+```
+
+Other presets are `google` (Desktop app client ID), `entra` (application ID plus
+`--tenant` directory ID and optional `--cloud public|government|china`), and `oidc`
+(exact issuer in `--address`). These configure browser OIDC login; they do not yet
+implement ordinary Supabase project-user login or Firebase/Identity Platform.
+
+The `host` command is a versioned stdio interface under development for the
+bundled native integration. It is not a public network service or an installation
+shortcut. The first-screen experience is not delivered yet. See the
+[full delivery requirements and research](docs/advanced-sign-in-plan.md).
+
 ## Development
 
 ```sh

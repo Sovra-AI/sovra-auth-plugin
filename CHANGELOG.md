@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Begin advanced sign-in integration with provider-specific public setup for
+  Supabase OAuth server, Google accounts, Microsoft Entra clouds and generic OIDC.
+- Add a bounded, versioned native-host interface with cancellation and public
+  identity results; first-screen integration and bundled delivery remain in progress.
+- Add provider validation and native pipe regressions, including the canonical
+  Azure China issuer and cancellation arriving with the initial request.
+
 - Require the patched filelock 4.5 series and preserve exact workspace bytes
   on Windows so package checksums are reproducible across platforms.
 

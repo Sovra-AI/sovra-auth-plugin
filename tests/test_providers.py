@@ -1,8 +1,11 @@
 """Provider setup must produce exact trust settings, never guess from cloud keys."""
 
+from urllib.parse import parse_qs, urlsplit
+
 import pytest
 
 from sovra_auth.config import AuthError
+from sovra_auth.oidc import Attempt, Oidc
 from sovra_auth.providers import provider_profile
 
 
@@ -39,6 +42,15 @@ def test_entra_binds_exact_tenant_and_cloud(cloud, host):
         "entra", client_id="aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee", tenant=tenant, cloud=cloud
     )
     assert profile.issuer == f"https://{host}/{tenant}/v2.0"
+    oidc = Oidc(profile)
+    try:
+        oidc.metadata = {"authorization_endpoint": f"https://{host}/{tenant}/oauth2/v2.0/authorize"}
+        query = parse_qs(
+            urlsplit(oidc.authorization_url(Attempt("http://127.0.0.1:45876/callback"))).query
+        )
+        assert set(query["scope"][0].split()) == {"openid", "profile", "email", "offline_access"}
+    finally:
+        oidc.close()
 
 
 @pytest.mark.parametrize("tenant", ["common", "organizations", "../other", "example.com"])

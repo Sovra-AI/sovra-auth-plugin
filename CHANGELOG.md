@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Request Entra refresh-token consent explicitly so saved sign-ins can renew
+  after expiry in public, government and China clouds.
+
 - Limit cancelled-login cleanup to the exact saved session created by that
   attempt, preserving any newer login or refresh for the same connection.
 

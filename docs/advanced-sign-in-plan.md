@@ -134,3 +134,9 @@ Cancellation cleanup compares the exact saved session while holding its profile
 lock. If another login or refresh replaced it, cleanup leaves that newer session
 alone. An explicit user-requested sign-out remains a separate operation. This
 prevents an older native attempt from deleting credentials owned by a later one.
+
+Entra presets request `offline_access` alongside identity scopes, as required by
+[Microsoft's scope documentation](https://learn.microsoft.com/en-us/entra/identity-platform/scopes-oidc).
+This allows provider-approved renewal of a saved sign-in; it grants no cloud
+management scopes. Existing sessions remain subject to tenant policy and revocation.
+The authorization-URL regression checks this scope in all three Microsoft clouds.

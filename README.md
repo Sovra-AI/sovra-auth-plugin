@@ -148,3 +148,7 @@ opening the credential store or signing anyone in. It uses the project's existin
 recovery page and email settings. Known failures explain the next step without
 echoing server responses. CAPTCHA-protected recovery still needs a configured
 browser flow; the plugin never bypasses that protection.
+
+Microsoft Entra connections request permission to renew a saved sign-in, so an
+expired token can be refreshed without another browser visit when tenant policy
+allows it. This does not request access to manage cloud resources.

@@ -67,7 +67,12 @@ def provider_profile(
         if cloud not in _ENTRA_HOSTS:
             raise AuthError("Choose your Microsoft cloud: public, US Government or China.")
         issuer = f"https://{_ENTRA_HOSTS[cloud]}/{tenant.lower()}/v2.0"
-        return Profile(name, issuer, client_id.lower())
+        return Profile(
+            name,
+            issuer,
+            client_id.lower(),
+            scopes=("openid", "profile", "email", "offline_access"),
+        )
     if provider == "oidc":
         return Profile(name, address.strip(), client_id)
     raise AuthError(

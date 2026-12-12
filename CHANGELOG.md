@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Extend the private native host protocol for project email/password sign-in and
+  bounded TOTP responses. Passwords cannot accompany status/logout/setup requests,
+  never enter remembered setup, and are discarded after authentication attempts.
+
 - Remember validated public native connection details separately from credentials;
   restoring a connection still requires verification with its provider.
 - Add direct Supabase and Firebase/Identity Platform authentication adapters with

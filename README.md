@@ -111,7 +111,8 @@ Other presets are `google` (Desktop app client ID), `entra` (application ID plus
 (exact issuer in `--address`). These configure browser OIDC login; they do not yet
 expose ordinary Supabase project-user login or Firebase/Identity Platform.
 The direct-project adapters and their MFA/session tests are implemented, but
-the native password/MFA controls and host protocol integration remain unfinished.
+the host protocol now accepts private native password/MFA input. Native controls
+and the installed journey still need compilation and live verification.
 Phone-only MFA, CAPTCHA, passkeys and account recovery require additional flows;
 unsupported verification never produces a signed-in session.
 

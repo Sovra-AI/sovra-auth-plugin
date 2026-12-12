@@ -11,6 +11,7 @@ from filelock import FileLock, Timeout
 from platformdirs import user_config_path
 
 from .config import AuthError
+from .project_config import ProjectProfile
 from .providers import provider_profile
 from .vault import secure_directory
 
@@ -25,8 +26,20 @@ def checked_setup(value: object) -> dict:
         or any(not isinstance(item, str) or len(item) > 2048 for item in value.values())
     ):
         raise AuthError("The saved connection details are invalid. Enter them again.")
-    provider_profile(**value)
+    connection_profile(value)
     return dict(value)
+
+
+def connection_profile(setup: dict):
+    if setup["provider"] in {"supabase_project", "firebase"}:
+        return ProjectProfile(
+            provider=setup["provider"],
+            public_key=setup["client_id"],
+            project=setup.get("address", ""),
+            tenant=setup.get("tenant") or None,
+            name=setup.get("name", "work"),
+        )
+    return provider_profile(**setup)
 
 
 class SavedSetup:

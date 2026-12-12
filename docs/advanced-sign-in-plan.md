@@ -97,8 +97,10 @@ provider user endpoints before inspecting issuer, audience, tenant, expiry and
 subject. MFA challenges stay in memory and no credentials are saved until the
 second step completes. Public saved connection details never establish identity.
 
-The native host currently exposes browser providers only. Native password and
-verification controls, phone MFA, CAPTCHA, passkeys and recovery are outstanding;
+The native host now accepts direct project credentials over private stdio and
+requests a bounded TOTP response when needed. Native password and verification
+controls still require end-to-end verification. Phone MFA, CAPTCHA, passkeys and
+recovery are outstanding;
 these adapters must not be advertised as universally usable until those journeys
 are implemented and verified with real configured test projects.
 

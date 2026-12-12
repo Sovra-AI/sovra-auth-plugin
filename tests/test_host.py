@@ -85,7 +85,7 @@ def test_native_pipe_cancellation_arriving_with_request_is_not_lost():
     script = """
 from sovra_auth import host
 
-def execute(value, emit, cancel):
+def execute(value, emit, cancel, **kwargs):
     emit({'event': 'cancelled' if cancel.wait(2) else 'lost_cancel'})
 
 host.execute = execute
@@ -156,3 +156,115 @@ def test_failed_setup_save_rolls_back_new_credentials():
         )
     assert removed == [True]
     assert all(event["event"] != "signed_in" for event in events)
+
+
+def test_project_password_fields_are_private_and_never_saved_with_setup():
+    from types import SimpleNamespace
+
+    from sovra_auth.oidc import Principal
+    from sovra_auth.project_config import ProjectProfile
+
+    value = {
+        "version": 1,
+        "operation": "login",
+        "setup": {
+            "provider": "firebase",
+            "client_id": "AIza" + "a" * 35,
+            "address": "example-project",
+            "tenant": "tenant-a",
+        },
+        "credentials": {"email": "sam@example.com", "password": "private-password"},
+    }
+    events, stored = [], []
+
+    class FakeSessions:
+        def __init__(self, profile):
+            assert isinstance(profile, ProjectProfile)
+
+        def login_project(self, email, password, request_code, cancel):
+            assert password == "private-password"
+            assert request_code() == "123456"
+            return SimpleNamespace(
+                principal=Principal(
+                    "https://securetoken.google.com/example-project",
+                    "sam",
+                    "Sam",
+                    None,
+                    9999999999,
+                    "tenant-a",
+                )
+            )
+
+        def close(self):
+            pass
+
+    execute(
+        request(json.dumps(value)),
+        events.append,
+        threading.Event(),
+        sessions_factory=FakeSessions,
+        setup_store_factory=lambda: SimpleNamespace(save=stored.append),
+        request_code=lambda: "123456",
+    )
+    assert events[-1]["event"] == "signed_in"
+    assert "private-password" not in json.dumps(events + stored)
+    assert "credentials" not in stored[0]
+
+
+@pytest.mark.parametrize("operation", ["status", "logout", "check", "saved"])
+def test_password_fields_are_rejected_outside_project_login(operation):
+    value = setup()
+    value["operation"] = operation
+    if operation == "saved":
+        value["setup"] = None
+    value["credentials"] = {"email": "sam@example.com", "password": "private-password"}
+    with pytest.raises(AuthError, match="does not accept"):
+        request(json.dumps(value))
+
+
+def test_native_pipe_accepts_only_a_code_after_a_verification_prompt():
+    import subprocess
+    import sys
+
+    script = """
+from sovra_auth import host
+
+def execute(value, emit, cancel, request_code):
+    code = request_code()
+    emit({'event': 'verified', 'accepted': code == '123456'})
+
+host.execute = execute
+host.serve()
+"""
+    process = subprocess.Popen(  # noqa: S603
+        [sys.executable, "-c", script],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    try:
+        process.stdin.write((json.dumps(setup()) + "\n").encode())
+        process.stdin.flush()
+        # Read in a worker so a broken protocol cannot hang the test indefinitely.
+        from concurrent.futures import ThreadPoolExecutor
+
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            future = pool.submit(process.stdout.readline)
+            try:
+                prompt = json.loads(future.result(timeout=5))
+            except Exception:
+                process.kill()
+                raise
+        assert prompt["event"] == "verification_required"
+        process.stdin.write(b'{"operation":"verify","code":"123456"}\n')
+        process.stdin.flush()
+        process.wait(timeout=5)
+        assert json.loads(process.stdout.read()) == {
+            "version": 1,
+            "event": "verified",
+            "accepted": True,
+        }
+    finally:
+        if process.poll() is None:
+            process.kill()
+        process.wait(timeout=5)

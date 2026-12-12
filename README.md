@@ -116,6 +116,11 @@ bundled native integration. It is not a public network service or an installatio
 shortcut. The first-screen experience is not delivered yet. See the
 [full delivery requirements and research](docs/advanced-sign-in-plan.md).
 
+The native-runtime CI jobs build standalone companion archives, so installed
+users will not need Python. These are development artifacts; copying the entire
+bundle into Sovra's installer and verifying the installed journey is still required.
+See `scripts/build_runtime.py` and the native runtime workflow jobs.
+
 ## Development
 
 ```sh

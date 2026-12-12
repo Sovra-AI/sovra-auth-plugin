@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Add locked standalone-runtime builds for macOS, Windows and Linux, with frozen
+  executable smoke tests and checksummed CI archives. Host installer integration
+  remains in progress; these are build artifacts, not a published release.
+
 - Begin advanced sign-in integration with provider-specific public setup for
   Supabase OAuth server, Google accounts, Microsoft Entra clouds and generic OIDC.
 - Add a bounded, versioned native-host interface with cancellation and public

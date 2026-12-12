@@ -105,6 +105,28 @@ class Sessions:
         except Timeout:
             raise AuthError("Another sign-in or refresh is running. Retry shortly.") from None
 
+    def discard(self, attempt: Session) -> bool:
+        """Clean up only this attempt, never a newer login to the same profile."""
+        if attempt.binding != self.profile.binding:
+            raise AuthError("The cancelled sign-in belongs to another connection.")
+        try:
+            with self.vault.lock(self.profile):
+                current = self.vault.load(self.profile)
+                if current != attempt:
+                    return False
+                self.vault.delete(self.profile)
+                # Keep later logins serialized while revoking this attempt.
+                # A network failure must not undo successful local removal.
+                try:
+                    self.provider.revoke(attempt)
+                except AuthError:
+                    pass
+                return True
+        except Timeout:
+            raise AuthError(
+                "The cancelled sign-in could not be cleared yet. Use Remove saved sign-in after the other attempt finishes."
+            ) from None
+
     def logout(self) -> dict:
         try:
             with self.vault.lock(self.profile):

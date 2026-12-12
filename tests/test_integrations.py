@@ -351,3 +351,22 @@ def test_provider_revocation_clears_even_a_locally_unexpired_saved_session(profi
     with pytest.raises(InvalidGrant):
         Sessions(profile, vault, Revoked()).current()
     assert vault.load(profile) is None
+
+
+@pytest.mark.parametrize("replaced", [False, True])
+def test_cancel_cleanup_never_removes_a_newer_signin(profile, tmp_path, replaced):
+    vault = Vault(MemoryKeyring(), tmp_path)
+    original = saved(profile)
+    current = replace(original, access_token="newer-private-token") if replaced else original
+    vault.save(profile, current)
+    revoked = []
+
+    class Provider:
+        def revoke(self, session):
+            revoked.append(session)
+            return "requested"
+
+    removed = Sessions(profile, vault, Provider()).discard(original)
+    assert removed is not replaced
+    assert revoked == ([] if replaced else [original])
+    assert vault.load(profile) == (current if replaced else None)

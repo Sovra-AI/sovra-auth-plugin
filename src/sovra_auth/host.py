@@ -149,15 +149,15 @@ def execute(
             else:
                 session = sessions.login(open_browser=open_browser, cancel=cancel)
             if cancel.is_set():
-                sessions.logout()
+                sessions.discard(session)
                 raise AuthError("Sign-in was cancelled.")
             try:
                 setup_store_factory().save(value["setup"])
             except AuthError:
-                sessions.logout()
+                sessions.discard(session)
                 raise
             if cancel.is_set():
-                sessions.logout()
+                sessions.discard(session)
                 raise AuthError("Sign-in was cancelled.")
             emit(
                 {

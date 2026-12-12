@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Limit cancelled-login cleanup to the exact saved session created by that
+  attempt, preserving any newer login or refresh for the same connection.
+
 - Explain documented provider failures with safe, actionable messages and clear
   revoked project credentials even when their cached expiry has not passed.
 - Add explicit project password-reset email requests over the private native

@@ -140,7 +140,7 @@ def test_failed_setup_save_rolls_back_new_credentials():
         def login(self, **kwargs):
             return SimpleNamespace()
 
-        def logout(self):
+        def discard(self, session):
             removed.append(True)
 
         def close(self):

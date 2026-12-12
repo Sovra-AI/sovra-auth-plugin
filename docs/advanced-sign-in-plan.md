@@ -128,3 +128,9 @@ Sources: [Supabase errors](https://supabase.com/docs/guides/auth/debugging/error
 [Supabase recovery](https://supabase.com/docs/reference/javascript/auth-resetpasswordforemail),
 [Supabase API schema](https://github.com/supabase/auth/blob/master/openapi.yaml),
 [Firebase REST recovery and errors](https://firebase.google.com/docs/reference/rest/auth).
+
+
+Cancellation cleanup compares the exact saved session while holding its profile
+lock. If another login or refresh replaced it, cleanup leaves that newer session
+alone. An explicit user-requested sign-out remains a separate operation. This
+prevents an older native attempt from deleting credentials owned by a later one.

@@ -5,12 +5,18 @@ provider. Includes Kubernetes client credentials and resource/workload verificat
 for services. Created with the official [Sovra plugin template](https://github.com/Sovra-AI/sovra-plugin-template).
 
 **Integration preview:** automated validation passes on Linux, macOS and Windows,
-including 35 runtime/security tests, dependency auditing, workspace browser checks,
+including 121 runtime/security tests, dependency auditing, workspace browser checks,
 container checks and Sovra import validation. See [verification evidence](docs/verification.md).
 Live providers, production clusters and the native host login gate still require
 integration verification before production deployment.
 
 ## Add the plugin
+
+The planned native **Advanced sign-in** integration bundles the trusted companion
+before sign-in, so it requires no account or manual plugin installation. Its
+first-screen flow is in [native integration PR #94](https://github.com/Sovra-AI/SovraHarness/pull/94)
+and still needs live-app verification. The installation steps below add the
+optional workspace and skills to an existing Sovra installation.
 
 In Sovra, open **Plugins → Add from GitHub**, paste
 `https://github.com/Sovra-AI/sovra-auth-plugin`, review it, then turn it on.
@@ -110,10 +116,11 @@ Other presets are `google` (Desktop app client ID), `entra` (application ID plus
 `--tenant` directory ID and optional `--cloud public|government|china`), and `oidc`
 (exact issuer in `--address`). These configure browser OIDC login; they do not yet
 expose ordinary Supabase project-user login or Firebase/Identity Platform.
-The direct-project adapters and their MFA/session tests are implemented, but
-the host protocol now accepts private native password/MFA input. Native controls
-and the installed journey still need compilation and live verification.
-Phone-only MFA, CAPTCHA, passkeys and account recovery require additional flows;
+The direct-project adapters and their MFA/session tests are implemented, and
+the host protocol accepts private native password/MFA input. Two focused native
+headless journey tests pass; the full host gate and installed journey remain
+unverified. Password reset email requests use the provider's configured recovery
+page. Phone-only MFA, CAPTCHA and passkeys require additional flows;
 unsupported verification never produces a signed-in session.
 
 The `host` command is a versioned stdio interface under development for the

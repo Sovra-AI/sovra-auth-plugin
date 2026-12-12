@@ -1,0 +1,30 @@
+# Optional: only workload TokenReview mode needs this privilege.
+# Replace the namespace. Do not bind this to the default service account.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: sovra-auth-reviewer
+  namespace: REPLACE_NAMESPACE
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: sovra-auth-token-reviewer
+rules:
+  - apiGroups: [authentication.k8s.io]
+    resources: [tokenreviews]
+    verbs: [create]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: sovra-auth-token-reviewer
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: sovra-auth-token-reviewer
+subjects:
+  - kind: ServiceAccount
+    name: sovra-auth-reviewer
+    namespace: REPLACE_NAMESPACE

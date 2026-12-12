@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sovra-auth-plugin"
+version = "0.1.0"
+description = "Local and federated identity for Sovra and Kubernetes clients"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = [
+  "httpx>=0.28,<1",
+  "joserfc>=1.6,<2",
+  "keyring>=25.6,<26",
+  "filelock>=3.20,<4",
+  "platformdirs>=4.5,<5",
+  "mcp>=1.30,<2",
+  "starlette>=1.10,<2",
+  "uvicorn>=0.56,<1",
+  "anyio>=4.12,<5",
+]
+
+[project.scripts]
+sovra-auth = "sovra_auth.cli:main"
+
+[dependency-groups]
+browser = [
+    "playwright>=1.58,<2",
+]
+dev = ["pytest>=9,<10", "ruff>=0.17,<1", "pytest-cov>=7,<8"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sovra_auth"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106"]

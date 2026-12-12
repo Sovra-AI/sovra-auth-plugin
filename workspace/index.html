@@ -1,43 +1,24 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trading workspace</title><link rel="stylesheet" href="styles.css"><script src="app.js" defer></script></head>
-<body class="market-body"><main class="market-workspace" data-panel="chart">
-  <header class="market-header"><h1>Sovra Market</h1><span class="badge">Practice · sample prices</span><p id="status" role="status">Loading your saved workspace…</p><button id="save">Save now</button></header>
-  <p id="error" role="alert"></p>
-  <nav class="market-tabs" aria-label="Workspace sections"><button data-panel="chart" aria-pressed="true">Chart</button><button data-panel="watchlist" aria-pressed="false">Watchlist &amp; notes</button><button data-panel="practice" aria-pressed="false">Practice</button></nav>
-  <div class="market-toolbar" aria-label="Chart settings">
-    <label>Company<select id="symbol"><option value="ACORN">ACORN · Acorn</option><option value="HARBOR">HARBOR · Harbor</option><option value="MEADOW">MEADOW · Meadow</option></select></label>
-    <label>Timeframe<select id="range"><option value="7">1 week</option><option value="30">1 month</option><option value="90">3 months</option></select></label>
-    <label class="indicator"><input id="average" type="checkbox"> Moving average</label><label class="indicator"><input id="volume" type="checkbox" checked> Volume</label>
-    <button id="watch" aria-label="Add to watchlist" title="Add this company to your watchlist">☆ Watch</button>
-  </div>
-  <div class="market-grid">
-    <div class="drawing-tools" role="group" aria-label="Chart tools">
-      <button id="chart-focus" aria-label="Inspect chart prices" title="Inspect prices">⌖</button>
-      <button id="mark-price" aria-label="Mark selected price" title="Mark the selected candle’s closing price">─</button>
-      <button id="undo-mark" aria-label="Remove last price mark" title="Remove last price mark">↶</button>
-      <button id="zoom-in" aria-label="Zoom in on chart" title="Zoom in">＋</button><button id="zoom-out" aria-label="Zoom out on chart" title="Zoom out">−</button>
-      <button id="chart-reset" aria-label="Reset chart" title="Reset chart">↺</button>
-    </div>
-    <section class="market-chart" aria-label="Price chart">
-      <div class="quote-header"><h2 id="chart-title">Acorn</h2><span id="price" class="price"></span><span id="price-change"></span><span class="muted">1D · Sample market</span></div>
-      <p id="candle-detail" class="quote-detail" aria-live="polite"></p>
-      <svg id="chart" class="chart" viewBox="0 0 800 380" tabindex="0" role="img" aria-labelledby="chart-title chart-description"><desc id="chart-description"></desc></svg>
-      <div class="chart-footer"><span>Daily candles · Jan–Mar 2026</span><span>USD · Sample data</span></div>
-      <p class="chart-hint muted">Point or touch to inspect. Arrow keys move between candles; “Mark selected price” adds a level.</p>
-      <details><summary>Price history</summary><div class="table-scroll"><table><thead><tr><th scope="col">Date</th><th scope="col">Open</th><th scope="col">High</th><th scope="col">Low</th><th scope="col">Close</th></tr></thead><tbody id="prices"></tbody></table></div></details>
-    </section>
-    <aside class="market-watchlist" aria-label="Watchlist and notes">
-      <h2>Watchlist</h2><div class="watchlist-heading"><span>Company</span><span>Last / change</span></div><p id="empty-watch" class="muted">Choose a company, then select ☆ Watch.</p><ul id="watchlist"></ul>
-      <div class="market-notes"><label>My notes<textarea disabled id="notes" maxlength="12000" placeholder="Your observations and trading plan…"></textarea></label><p class="muted">Saved with this workspace. Open the same Skill on your phone to continue.</p></div>
-      <details><summary>About this workspace</summary><p class="muted">These companies and prices are fictional. Practice orders use sample money and never reach a broker. Your chart, marks, notes and practice trades save to your paired computer. Keep it running while saving from a phone.</p></details>
-    </aside>
-    <section class="practice-panel" aria-label="Practice trading">
-      <div class="practice-heading"><h2>Practice trading</h2><span class="badge">Sample money</span><p id="account" class="muted"></p></div>
-      <div id="order-entry" class="order-entry"><label>Action<select id="order-side"><option value="buy">Buy</option><option value="sell">Sell</option></select></label><label>Shares<input id="order-quantity" type="text" inputmode="numeric" maxlength="5" value="1"></label><p id="order-quote"></p><button id="review-order" class="primary">Review practice order</button></div>
-      <div id="order-review" class="order-review" hidden><h3>Review practice order</h3><p id="order-summary"></p><div class="row"><button id="confirm-order" class="primary">Confirm practice order</button><button id="cancel-order">Cancel</button></div></div>
-      <p id="order-status" role="status">Start with $100,000 in sample money. Nothing is bought or sold for real.</p>
-      <div class="table-scroll"><table><caption>Practice order history</caption><thead><tr><th scope="col">Company</th><th scope="col">Action</th><th scope="col">Shares</th><th scope="col">Price</th><th scope="col">Total</th></tr></thead><tbody id="orders"></tbody></table></div><p id="empty-orders" class="muted">Your first practice order will appear here.</p>
-    </section>
-  </div>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign-in setup</title><link rel="stylesheet" href="styles.css"><script src="app.js" defer></script></head>
+<body><main>
+<header><h1>Sign-in setup</h1><p>Use this computer on its own, or connect to a server you trust.</p></header>
+<p class="notice">This page saves public setup choices only. It never accepts passwords or tokens. Signing in happens in your browser through the companion runtime.</p>
+<p id="status" role="status">Loading saved setup…</p><p id="error" role="alert"></p>
+<form id="setup">
+<label>How will you use it?<select id="mode"><option value="local">Just me, on this computer</option><option value="server">Sign in with my server</option><option value="kubernetes">Connect to a Kubernetes cluster</option><option value="service">Run a shared service</option></select></label>
+<section id="local"><h2>No new account needed</h2><p>Your operating-system account protects local use. Lock your screen when you step away. Use separate OS accounts for people who should not share access.</p><p>Open <strong>Skills → Check my sign-in</strong> to inspect local mode. Local identity cannot grant access to a server.</p></section>
+<section id="provider" hidden><h2>Public server settings</h2>
+<label>Profile name<input id="name" value="work" maxlength="32" autocomplete="off" pattern="[a-z][a-z0-9-]{0,31}"></label>
+<label>Issuer address<input id="issuer" type="url" placeholder="https://your-project.supabase.co/auth/v1" maxlength="2048" autocomplete="off"></label>
+<label>Public client ID<input id="client" maxlength="512" autocomplete="off" placeholder="Provided by your administrator"></label>
+<label>Return port<input id="port" type="number" value="45876" min="0" max="65535"></label>
+<p>Register <code id="redirect">http://127.0.0.1:45876/callback</code> with your provider. Port 0 is only for providers accepting random loopback ports.</p>
+<div id="cluster-fields" hidden><label>Cluster API address<input id="cluster" type="url" placeholder="https://cluster.example.com" maxlength="2048" autocomplete="off"></label><p>Bind the profile to this exact cluster. The plugin does not change your kubeconfig automatically.</p></div>
+<p id="next-step"></p><details><summary>Public profile JSON</summary><pre id="profile" tabindex="0"></pre></details>
+</section>
+<div class="actions"><button id="save" type="submit" disabled>Save setup choices</button><button id="reload" type="button">Reload saved choices</button></div>
+<button id="confirm-reload" type="button" hidden>Discard unsaved choices and reload</button>
+</form>
+<section><h2>Where credentials live</h2><p>Server credentials stay in the OS credential store. The companion runtime supplies Kubernetes credentials only to the Kubernetes client. Chat, this workspace and its saved state never receive them.</p><p>Shared services verify every request. Workload identities use short-lived service-account credentials, never a person's desktop login.</p><p>Installing this plugin does not replace Sovra's native login gate. App integrations must use its trusted runtime interface.</p></section>
 </main></body></html>

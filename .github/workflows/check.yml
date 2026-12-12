@@ -17,15 +17,15 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Get this plugin
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           path: plugin
 
       - name: Get Sovra's plugin checker
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: Sovra-AI/SovraHarness
-          ref: main
+          ref: af047399fe5299925ec4db767675c7f72b1a4ee7
           path: sovra
 
       - name: Install the Rust version Sovra uses
@@ -33,7 +33,7 @@ jobs:
         run: rustup toolchain install --profile minimal
 
       - name: Reuse earlier builds
-        uses: Swatinem/rust-cache@v2
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           workspaces: sovra
 

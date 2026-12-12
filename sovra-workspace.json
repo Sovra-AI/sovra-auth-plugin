@@ -1,12 +1,12 @@
 {
   "api_version": 3,
-  "title": "Trading workspace",
-  "description": "Explore charts, mark price levels and practise trading with sample money. Your watchlist and notes follow you to your phone.",
+  "title": "Set up local or server sign-in",
+  "description": "Choose local use, your sign-in server, Kubernetes access or a shared service. Save public setup choices without exposing credentials.",
   "entry": "workspace/index.html",
   "state_version": 1,
   "assets": {
-    "workspace/index.html": "d93a01150143d19db9eb995b5f38c3eca1bf4b6fcd1aa9dd5bbf1ff44be2fb02",
-    "workspace/app.js": "528b61f56058385fcf096d542637b6d96d667783796ba489610b556e21d71a15",
-    "workspace/styles.css": "33022179e46dd31ab9e0bd65f04338e6ea0bb642f329ddb8ea87e2534de51452"
+    "workspace/index.html": "6d1de8addbeb439e8932ba6d8fd264d585a5ceef376775861d79b4a8ae392a5a",
+    "workspace/app.js": "270a2f0eba5a69835cfe5e6c005c2e1df6f695e21a4d91ccc975c17c0cd24e19",
+    "workspace/styles.css": "4b53069825693b663a9811dc97ecb8cf4690a9222ab282225d2407982091b851"
   }
 }

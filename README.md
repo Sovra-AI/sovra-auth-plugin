@@ -109,7 +109,11 @@ uv run --locked sovra-auth configure --output work.json --name work \
 Other presets are `google` (Desktop app client ID), `entra` (application ID plus
 `--tenant` directory ID and optional `--cloud public|government|china`), and `oidc`
 (exact issuer in `--address`). These configure browser OIDC login; they do not yet
-implement ordinary Supabase project-user login or Firebase/Identity Platform.
+expose ordinary Supabase project-user login or Firebase/Identity Platform.
+The direct-project adapters and their MFA/session tests are implemented, but
+the native password/MFA controls and host protocol integration remain unfinished.
+Phone-only MFA, CAPTCHA, passkeys and account recovery require additional flows;
+unsupported verification never produces a signed-in session.
 
 The `host` command is a versioned stdio interface under development for the
 bundled native integration. It is not a public network service or an installation

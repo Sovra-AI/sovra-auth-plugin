@@ -261,7 +261,7 @@ def test_logout_removes_local_credentials_even_when_revocation_fails(profile, tm
     vault.save(profile, saved(profile))
 
     class Offline:
-        def discover(self):
+        def revoke(self, session):
             raise AuthError("offline")
 
     result = Sessions(profile, vault, Offline()).logout()

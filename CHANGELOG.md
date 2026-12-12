@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+- Remember validated public native connection details separately from credentials;
+  restoring a connection still requires verification with its provider.
+- Add direct Supabase and Firebase/Identity Platform authentication adapters with
+  online token verification, tenant-bound identities, TOTP challenge handling and
+  credential persistence only after completed verification. These adapters are
+  not yet exposed through the native sign-in form.
+- Separate provider revocation from local credential removal; Firebase remote
+  revocation remains an administrator operation, without requesting privileged keys.
+
 - Add locked standalone-runtime builds for macOS, Windows and Linux, with frozen
   executable smoke tests and checksummed CI archives. Host installer integration
   remains in progress; these are build artifacts, not a published release.

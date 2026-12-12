@@ -10,14 +10,23 @@ from . import browser
 from .config import AuthError, Profile
 from .http import InvalidGrant
 from .oidc import Oidc, Session
+from .project_auth import MfaChallenge, ProjectAuth
+from .project_config import ProjectProfile
 from .vault import Vault
 
 
 class Sessions:
-    def __init__(self, profile: Profile, vault: Vault | None = None, provider: Oidc | None = None):
+    def __init__(
+        self,
+        profile: Profile | ProjectProfile,
+        vault: Vault | None = None,
+        provider: Oidc | ProjectAuth | None = None,
+    ):
         self.profile = profile
         self.vault = vault or Vault()
-        self.provider = provider or Oidc(profile)
+        self.provider = provider or (
+            ProjectAuth(profile) if isinstance(profile, ProjectProfile) else Oidc(profile)
+        )
 
     def close(self) -> None:
         self.provider.close()
@@ -36,6 +45,38 @@ class Sessions:
             raise AuthError(
                 "Another sign-in is running for this profile. Finish it and retry."
             ) from None
+
+    def login_project(
+        self, email: str, password: str, *, request_code=None, cancel=None
+    ) -> Session:
+        """Only trusted native controls may supply passwords and verification codes.
+
+        Pending challenges stay in this process, outside the credential store.
+        Cancellation or failed verification preserves any previous saved session.
+        """
+        if not isinstance(self.provider, ProjectAuth):
+            raise AuthError("This connection uses browser sign-in.")
+
+        def check_cancel():
+            if cancel is not None and cancel.is_set():
+                raise AuthError("Sign-in was cancelled; the credentials were not saved.")
+
+        try:
+            with self.vault.lock(self.profile):
+                check_cancel()
+                result = self.provider.authenticate(email, password)
+                check_cancel()
+                if isinstance(result, MfaChallenge):
+                    if request_code is None:
+                        raise AuthError("Complete the second verification step to sign in.")
+                    code = request_code()
+                    check_cancel()
+                    result = self.provider.verify_mfa(result, code)
+                check_cancel()
+                self.vault.save(self.profile, result)
+                return result
+        except Timeout:
+            raise AuthError("Another sign-in is running. Finish it and retry.") from None
 
     def current(self) -> Session:
         try:
@@ -71,22 +112,7 @@ class Sessions:
         revoked = "not_supported"
         if session:
             try:
-                self.provider.discover()
-                endpoint = self.provider.metadata.get("revocation_endpoint")
-                if endpoint:
-                    self.provider.http.json(
-                        "POST",
-                        endpoint,
-                        allow_empty=True,
-                        data={
-                            "client_id": self.profile.client_id,
-                            "token": session.refresh_token or session.access_token,
-                            "token_type_hint": "refresh_token"
-                            if session.refresh_token
-                            else "access_token",
-                        },
-                    )
-                    revoked = "requested"
+                revoked = self.provider.revoke(session)
             except AuthError:
                 revoked = "unconfirmed"
         return {

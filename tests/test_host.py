@@ -62,6 +62,7 @@ def test_host_emits_only_public_identity_and_closes_session():
         events.append,
         threading.Event(),
         sessions_factory=FakeSessions,
+        setup_store_factory=lambda: SimpleNamespace(save=lambda setup: None),
     )
     assert [event["event"] for event in events] == ["checking", "browser", "signed_in"]
     assert "never-expose" not in json.dumps(events)
@@ -110,3 +111,48 @@ host.serve()
         process.stdin.close()
         process.stdout.close()
         process.stderr.close()
+
+
+def test_saved_setup_lookup_never_opens_a_credential_store():
+    events = []
+    value = request(json.dumps({"version": 1, "operation": "saved", "setup": None}))
+    execute(
+        value,
+        events.append,
+        threading.Event(),
+        sessions_factory=lambda _: pytest.fail("credential store opened"),
+        setup_store_factory=lambda: SimpleNamespace(load=lambda: setup()["setup"]),
+    )
+    assert events == [{"event": "saved_setup", "setup": setup()["setup"]}]
+
+
+def test_failed_setup_save_rolls_back_new_credentials():
+    events = []
+    removed = []
+
+    def fail_save(value):
+        raise AuthError("Storage is unavailable.")
+
+    class FakeSessions:
+        def __init__(self, profile):
+            pass
+
+        def login(self, **kwargs):
+            return SimpleNamespace()
+
+        def logout(self):
+            removed.append(True)
+
+        def close(self):
+            pass
+
+    with pytest.raises(AuthError, match="Storage"):
+        execute(
+            setup(),
+            events.append,
+            threading.Event(),
+            sessions_factory=FakeSessions,
+            setup_store_factory=lambda: SimpleNamespace(save=fail_save),
+        )
+    assert removed == [True]
+    assert all(event["event"] != "signed_in" for event in events)

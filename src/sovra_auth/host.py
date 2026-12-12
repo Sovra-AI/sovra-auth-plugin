@@ -15,6 +15,7 @@ from collections.abc import Callable
 
 from .config import AuthError
 from .providers import provider_profile
+from .saved_setup import SavedSetup, checked_setup
 from .session import Sessions
 
 MAX_REQUEST_BYTES = 16384
@@ -31,17 +32,17 @@ def request(line: str) -> dict:
         or type(value["version"]) is not int
         or value["version"] != 1
         or not isinstance(value["operation"], str)
-        or value["operation"] not in {"check", "login", "status", "logout"}
-        or not isinstance(value["setup"], dict)
-        or not set(value["setup"])
-        <= {"provider", "client_id", "address", "tenant", "cloud", "name"}
-        or not {"provider", "client_id"} <= set(value["setup"])
+        or value["operation"] not in {"check", "login", "status", "logout", "saved"}
     ):
         raise AuthError(
             "This sign-in request is not supported. Update Sovra and its sign-in plugin."
         )
     # Validate before constructing a credential backend or making any request.
-    provider_profile(**value["setup"])
+    if value["operation"] == "saved":
+        if value["setup"] is not None:
+            raise AuthError("Saved connection lookup does not accept new settings.")
+    else:
+        checked_setup(value["setup"])
     return value
 
 
@@ -51,7 +52,13 @@ def execute(
     cancel: threading.Event,
     *,
     sessions_factory=Sessions,
+    setup_store_factory=SavedSetup,
 ) -> None:
+    if cancel.is_set():
+        raise AuthError("Sign-in was cancelled.")
+    if value["operation"] == "saved":
+        emit({"event": "saved_setup", "setup": setup_store_factory().load()})
+        return
     profile = provider_profile(**value["setup"])
     if cancel.is_set():
         raise AuthError("Sign-in was cancelled.")
@@ -81,6 +88,14 @@ def execute(
                 return True
 
             session = sessions.login(open_browser=open_browser, cancel=cancel)
+            if cancel.is_set():
+                sessions.logout()
+                raise AuthError("Sign-in was cancelled.")
+            try:
+                setup_store_factory().save(value["setup"])
+            except AuthError:
+                sessions.logout()
+                raise
             if cancel.is_set():
                 sessions.logout()
                 raise AuthError("Sign-in was cancelled.")

@@ -29,12 +29,25 @@ class Http:
         return value
 
     def json(
-        self, method: str, url: str, *, data: dict | None = None, allow_empty: bool = False
+        self,
+        method: str,
+        url: str,
+        *,
+        data: dict | None = None,
+        body: dict | None = None,
+        headers: dict[str, str] | None = None,
+        allow_empty: bool = False,
     ) -> dict:
         self.checked_url(url)
+        if data is not None and body is not None:
+            raise AuthError("Use one request body format.")
         try:
             with self.client.stream(
-                method, url, data=data, headers={"Accept": "application/json"}
+                method,
+                url,
+                data=data,
+                json=body,
+                headers={"Accept": "application/json", **(headers or {})},
             ) as response:
                 chunks = bytearray()
                 deadline = time.monotonic() + 30

@@ -87,3 +87,24 @@ Platform may return an MFA pending credential rather than a completed session.
 Direct project adapters must model these as intermediate states, never successful
 login. [Supabase OTP](https://supabase.com/docs/reference/javascript/auth-signinwithotp),
 [Identity Platform password response](https://docs.cloud.google.com/identity-platform/docs/reference/rest/v1/accounts/signInWithPassword).
+
+
+### Direct project authentication checkpoint
+
+The direct adapters now distinguish public Supabase project keys and Firebase
+Web API keys from OAuth client IDs. They verify tokens through authenticated
+provider user endpoints before inspecting issuer, audience, tenant, expiry and
+subject. MFA challenges stay in memory and no credentials are saved until the
+second step completes. Public saved connection details never establish identity.
+
+The native host currently exposes browser providers only. Native password and
+verification controls, phone MFA, CAPTCHA, passkeys and recovery are outstanding;
+these adapters must not be advertised as universally usable until those journeys
+are implemented and verified with real configured test projects.
+
+Sign-out removes local credentials before attempting remote revocation. Supabase
+uses the local-session scope so other devices remain signed in. Existing access
+JWTs may remain valid until expiry. Firebase remote refresh-token revocation
+requires administrative authority; a public desktop client does not request it.
+Sources: [Supabase sign-out](https://supabase.com/docs/reference/javascript/auth-signout),
+[Firebase session management](https://firebase.google.com/docs/auth/admin/manage-sessions).

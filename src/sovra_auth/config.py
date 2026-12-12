@@ -106,6 +106,7 @@ class Profile:
             ) from None
 
 
-def principal_id(issuer: str, subject: str) -> str:
+def principal_id(issuer: str, subject: str, tenant: str | None = None) -> str:
     """No email matching or ambiguous concatenation across issuers."""
-    return hashlib.sha256(json.dumps([issuer, subject], separators=(",", ":")).encode()).hexdigest()
+    identity = [issuer, subject] if tenant is None else [issuer, tenant, subject]
+    return hashlib.sha256(json.dumps(identity, separators=(",", ":")).encode()).hexdigest()

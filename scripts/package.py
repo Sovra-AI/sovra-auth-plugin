@@ -16,4 +16,6 @@ manifest = {
         for name in ("index.html", "app.js", "styles.css")
     },
 }
-(root / "sovra-workspace.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+(root / "sovra-workspace.json").write_text(
+    json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n"
+)

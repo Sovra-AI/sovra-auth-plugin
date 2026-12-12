@@ -6,22 +6,60 @@ import hashlib
 import json
 import os
 import platform
+import plistlib
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def check_nested_bundle(bundle: Path, executable: Path) -> None:
+    """Exercise the host layout: onedir Python files cannot live in MacOS directly."""
+    with tempfile.TemporaryDirectory(prefix="sovra-auth-signing-") as directory:
+        app = Path(directory) / "Signing Test.app"
+        contents = app / "Contents"
+        macos = contents / "MacOS"
+        macos.mkdir(parents=True)
+        shutil.copytree(bundle, macos / bundle.name, symlinks=True)
+        shutil.copyfile(executable, macos / "sovra")
+        (macos / "sovra").chmod(0o755)
+        (contents / "Info.plist").write_bytes(
+            plistlib.dumps(
+                {
+                    "CFBundleExecutable": "sovra",
+                    "CFBundleIdentifier": "com.sovra.authentication.signing-test",
+                    "CFBundleName": "Signing Test",
+                    "CFBundlePackageType": "APPL",
+                    "CFBundleVersion": "1",
+                }
+            )
+        )
+        for arguments in (
+            ["--force", "--sign", "-"],
+            ["--verify", "--deep", "--strict", "--verbose=2"],
+        ):
+            subprocess.run(  # noqa: S603
+                ["/usr/bin/codesign", *arguments, str(app)],
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
+
+
 def main() -> None:
+    bundle_name = "sovra-auth.app" if sys.platform == "darwin" else "sovra-auth"
+    bundle = ROOT / "dist" / "native" / bundle_name
     executable = (
-        ROOT
-        / "dist"
-        / "native"
-        / "sovra-auth"
-        / ("sovra-auth.exe" if os.name == "nt" else "sovra-auth")
+        bundle / "Contents" / "MacOS" / "sovra-auth"
+        if sys.platform == "darwin"
+        else bundle / ("sovra-auth.exe" if os.name == "nt" else "sovra-auth")
     )
+    if sys.platform == "darwin":
+        check_nested_bundle(bundle, executable)
     environment = {
         key: value for key, value in os.environ.items() if key not in {"PYTHONPATH", "PYTHONHOME"}
     }
@@ -66,7 +104,7 @@ def main() -> None:
             str(ROOT / "dist" / f"sovra-auth-{target}"),
             "zip" if os.name == "nt" else "gztar",
             root_dir=ROOT / "dist" / "native",
-            base_dir="sovra-auth",
+            base_dir=bundle_name,
         )
     )
     with archive.open("rb") as source:

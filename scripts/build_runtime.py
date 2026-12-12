@@ -1,5 +1,6 @@
 """Build a directory bundle; no Python installation is needed on the user's machine."""
 
+import sys
 from pathlib import Path
 
 from PyInstaller.__main__ import run
@@ -22,4 +23,9 @@ if __name__ == "__main__":
             "--workpath=" + str(ROOT / "build" / "native"),
             "--specpath=" + str(ROOT / "build"),
         ]
+        + (
+            ["--windowed", "--osx-bundle-identifier=com.sovra.authentication"]
+            if sys.platform == "darwin"
+            else []
+        )
     )

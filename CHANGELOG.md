@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Build the macOS companion as a signed nested app bundle and verify the host
+  bundle signing layout, keeping Python resources outside executable directories.
+
 - Request Entra refresh-token consent explicitly so saved sign-ins can renew
   after expiry in public, government and China clouds.
 

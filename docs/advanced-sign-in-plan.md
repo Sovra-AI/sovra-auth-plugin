@@ -140,3 +140,13 @@ Entra presets request `offline_access` alongside identity scopes, as required by
 This allows provider-approved renewal of a saved sign-in; it grants no cloud
 management scopes. Existing sessions remain subject to tenant policy and revocation.
 The authorization-URL regression checks this scope in all three Microsoft clouds.
+
+### macOS nested signing
+
+A local signing probe with the 62fab95 standalone directory failed because
+`Contents/MacOS/sovra-auth/_internal/keyring/compat/__init__.py` was treated as
+unsigned nested code. macOS packaging therefore uses PyInstaller's app bundle
+layout, which separates resources and code, and tests signing/strict recursive
+verification inside a host-shaped bundle. See [PyInstaller's macOS layout](https://pyinstaller.org/en/stable/usage.html)
+and [Apple's nested signing requirements](https://developer.apple.com/library/archive/technotes/tn2206/).
+Ad-hoc signing checks do not prove Developer ID signing or notarization.

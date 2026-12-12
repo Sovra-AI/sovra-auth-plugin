@@ -152,3 +152,7 @@ browser flow; the plugin never bypasses that protection.
 Microsoft Entra connections request permission to renew a saved sign-in, so an
 expired token can be refreshed without another browser visit when tenant policy
 allows it. This does not request access to manage cloud resources.
+
+The macOS companion is a nested `sovra-auth.app` bundle. Its CI verifies both
+private command-line operation and signing inside the host application's layout.
+Windows and Linux retain their standalone directory bundles.

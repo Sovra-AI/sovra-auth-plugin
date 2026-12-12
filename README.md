@@ -4,9 +4,11 @@ Local use without a new account, or browser sign-in through your own OpenID Conn
 provider. Includes Kubernetes client credentials and resource/workload verification
 for services. Created with the official [Sovra plugin template](https://github.com/Sovra-AI/sovra-plugin-template).
 
-**Development preview:** the runtime and security tests are being completed. Do not
-use this as a production access-control boundary until the verification checklist
-is complete. No live provider or production cluster has been tested yet.
+**Integration preview:** automated validation passes on Linux, macOS and Windows,
+including 35 runtime/security tests, dependency auditing, workspace browser checks,
+container checks and Sovra import validation. See [verification evidence](docs/verification.md).
+Live providers, production clusters and the native host login gate still require
+integration verification before production deployment.
 
 ## Add the plugin
 

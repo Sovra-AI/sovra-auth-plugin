@@ -80,7 +80,9 @@ Hosts wanting to use the plugin as their app login must integrate the documented
 principal-verification interface outside the untrusted workspace. This repository
 does not claim an installed skill alone changes the native gate.
 
-## Verification required
+## Verification
+
+See [recorded evidence and remaining integration checks](verification.md).
 
 Exercise actual browser callback requests and signed JWTs, not mocked success
 flags. Cover wrong issuer/audience/nonce/signature, expiry, duplicate parameters,

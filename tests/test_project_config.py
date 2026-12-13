@@ -53,3 +53,25 @@ def test_firebase_tenants_do_not_link_accounts_with_the_same_user_id():
     a = Principal("https://securetoken.google.com/project", "same-user", "A", None, 123, "tenant-a")
     b = Principal("https://securetoken.google.com/project", "same-user", "B", None, 123, "tenant-b")
     assert a.account_id != b.account_id
+
+
+@pytest.mark.parametrize("address", ["http://127.0.0.1:54321", "http://[::1]:54321"])
+def test_local_docker_supabase_uses_its_literal_loopback_address(address):
+    profile = ProjectProfile("supabase_project", "sb_publishable_0123456789", address)
+    assert profile.transport_profile().allow_loopback
+    assert profile.issuer == address + "/auth/v1"
+
+
+@pytest.mark.parametrize(
+    "address",
+    [
+        "http://localhost:54321",
+        "http://192.168.1.2:54321",
+        "http://project.supabase.co",
+        "http://127.0.0.1.example.com",
+        "http://user@127.0.0.1:54321",
+    ],
+)
+def test_project_http_never_sends_credentials_to_other_hosts(address):
+    with pytest.raises(AuthError):
+        ProjectProfile("supabase_project", "sb_publishable_0123456789", address)

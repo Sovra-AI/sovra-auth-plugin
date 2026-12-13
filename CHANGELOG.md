@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Allow Supabase project login to a local Docker service at literal loopback HTTP addresses. Remote projects still require HTTPS, and redirects remain disabled.
+
 - Build the macOS companion as a signed nested app bundle and verify the host
   bundle signing layout, keeping Python resources outside executable directories.
 

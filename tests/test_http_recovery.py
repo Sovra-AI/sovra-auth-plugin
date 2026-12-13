@@ -11,6 +11,8 @@ from sovra_auth.http import Http, InvalidGrant
     "body,status,fragment,kind",
     [
         ({"code": "invalid_credentials"}, 400, "email and password", AuthError),
+        ({"code": 400, "error_code": "invalid_credentials"}, 400, "email and password", AuthError),
+        ({"error_code": "mfa_verification_failed"}, 422, "new code", AuthError),
         ({"error": {"message": "INVALID_PASSWORD"}}, 400, "email and password", AuthError),
         ({"error": {"message": "EMAIL_NOT_FOUND"}}, 400, "email and password", AuthError),
         ({"code": "email_not_confirmed"}, 400, "confirmation email", AuthError),

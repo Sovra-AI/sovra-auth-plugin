@@ -87,7 +87,10 @@ def _rejection(status: int, payload: bytes | bytearray) -> AuthError:
         return AuthError("Your sign-in service is temporarily unavailable. Retry shortly.")
     try:
         value = json.loads(payload)
-        code = value.get("code")
+        # Supabase Auth returns the HTTP status in code and the reason in error_code.
+        code = value.get("error_code")
+        if not isinstance(code, str):
+            code = value.get("code")
         error = value.get("error")
         if not isinstance(code, str):
             code = error.get("message") if isinstance(error, dict) else error

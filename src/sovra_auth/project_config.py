@@ -54,7 +54,7 @@ class ProjectProfile:
                     "Copy the project's public Web API Key. Do not upload service-account credentials."
                 )
         else:
-            endpoint(self.project)
+            endpoint(self.project, loopback=self.local_docker)
             parts = urlsplit(self.project)
             if parts.path not in {"", "/"} or parts.query or self.tenant is not None:
                 raise AuthError("Use the Supabase project URL without a path, query or tenant.")
@@ -81,6 +81,20 @@ class ProjectProfile:
                     ) from None
 
     @property
+    def local_docker(self) -> bool:
+        # Only literal loopback addresses opt into the local Docker transport.
+        # DNS names and LAN servers continue to require HTTPS.
+        try:
+            parts = urlsplit(self.project)
+            return (
+                self.provider == "supabase_project"
+                and parts.scheme == "http"
+                and parts.hostname in {"127.0.0.1", "::1"}
+            )
+        except ValueError:
+            return False
+
+    @property
     def issuer(self) -> str:
         if self.provider == "firebase":
             return f"https://securetoken.google.com/{self.project}"
@@ -95,4 +109,4 @@ class ProjectProfile:
     def transport_profile(self) -> Profile:
         # API keys are supplied only in the adapter's provider-specific headers
         # or required query. The transport uses this object solely for URL policy.
-        return Profile(self.name, self.issuer, "project-users")
+        return Profile(self.name, self.issuer, "project-users", allow_loopback=self.local_docker)

@@ -163,3 +163,11 @@ allows it. This does not request access to manage cloud resources.
 The macOS companion is a nested `sovra-auth.app` bundle. Its CI verifies both
 private command-line operation and signing inside the host application's layout.
 Windows and Linux retain their standalone directory bundles.
+
+### Supabase running in local Docker
+
+The Supabase project adapter accepts `http://127.0.0.1:54321` and
+`http://[::1]:54321` for a service on this computer. Use its public publishable
+or legacy anon key and an account created in that local project. It does not
+require a hosted Supabase account. Other HTTP hosts, including LAN addresses,
+are rejected; remote projects still require HTTPS. Redirects are never followed.

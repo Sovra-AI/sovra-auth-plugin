@@ -15,8 +15,12 @@ integration verification before production deployment.
 The planned native **Advanced sign-in** integration bundles the trusted companion
 before sign-in, so it requires no account or manual plugin installation. Its
 first-screen flow is in [native integration PR #94](https://github.com/Sovra-AI/SovraHarness/pull/94)
-and still needs live-app verification. The installation steps below add the
+and has passed a live local Supabase sign-in journey. Other providers and installed
+packages still need verification. The installation steps below add the
 optional workspace and skills to an existing Sovra installation.
+
+See [Sign in with your own service](docs/advanced-sign-in-guide.md) for the native
+screen walkthrough and the connection details each service needs.
 
 In Sovra, open **Plugins → Add from GitHub**, paste
 `https://github.com/Sovra-AI/sovra-auth-plugin`, review it, then turn it on.
@@ -118,8 +122,9 @@ Other presets are `google` (Desktop app client ID), `entra` (application ID plus
 expose ordinary Supabase project-user login or Firebase/Identity Platform.
 The direct-project adapters and their MFA/session tests are implemented, and
 the host protocol accepts private native password/MFA input. Two focused native
-headless journey tests pass; the full host gate and installed journey remain
-unverified. Password reset email requests use the provider's configured recovery
+headless journey tests, the full host gate and a live local Supabase native journey
+pass. Installed-package and other-provider journeys remain unverified.
+Password reset email requests use the provider's configured recovery
 page. Phone-only MFA, CAPTCHA and passkeys require additional flows;
 unsupported verification never produces a signed-in session.
 

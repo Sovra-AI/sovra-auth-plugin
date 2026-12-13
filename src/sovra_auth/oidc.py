@@ -36,10 +36,11 @@ class Principal:
     display_name: str
     email: str | None
     expires_at: int
+    tenant: str | None = None
 
     @property
     def account_id(self) -> str:
-        return principal_id(self.issuer, self.subject)
+        return principal_id(self.issuer, self.subject, self.tenant)
 
     def public(self) -> dict:
         return {
@@ -49,6 +50,7 @@ class Principal:
             "display_name": self.display_name,
             "email": self.email,
             "expires_at": self.expires_at,
+            "tenant": self.tenant,
         }
 
 
@@ -113,6 +115,23 @@ class Oidc:
 
     def close(self) -> None:
         self.http.close()
+
+    def revoke(self, session: Session) -> str:
+        self.discover()
+        endpoint = self.metadata.get("revocation_endpoint")
+        if not endpoint:
+            return "not_supported"
+        self.http.json(
+            "POST",
+            endpoint,
+            allow_empty=True,
+            data={
+                "client_id": self.profile.client_id,
+                "token": session.refresh_token or session.access_token,
+                "token_type_hint": "refresh_token" if session.refresh_token else "access_token",
+            },
+        )
+        return "requested"
 
     def discover(self) -> None:
         metadata = self.http.json("GET", self.profile.issuer + "/.well-known/openid-configuration")

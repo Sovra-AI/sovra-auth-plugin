@@ -1,5 +1,9 @@
 # Connect a sign-in server
 
+For the native first-screen experience, start with
+[Sign in with your own service](../../docs/advanced-sign-in-guide.md).
+The instructions below are for operators configuring the standalone companion.
+
 1. Install the companion from the reviewed public repository and run `uv sync --locked`.
 2. Obtain the provider's exact issuer and a public native client ID. Never obtain
    a client secret, Supabase service-role key or signing key for the desktop app.

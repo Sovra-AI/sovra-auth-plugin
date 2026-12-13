@@ -27,6 +27,9 @@ sovra-auth = "sovra_auth.cli:main"
 browser = [
     "playwright>=1.58,<2",
 ]
+bundle = [
+    "pyinstaller==6.22.3",
+]
 dev = ["pytest>=9,<10", "ruff>=0.17,<1", "pytest-cov>=7,<8"]
 
 [tool.hatch.build.targets.wheel]
